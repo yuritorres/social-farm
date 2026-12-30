@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest'
 import { getDb, openDatabase } from '@/android/db'
-import type { NativeBridge } from '@/android/native'
+import type { NativeBridge, Reminder } from '@/android/native'
 import { handle } from '@/android/server'
 import { encodeArguments } from '@/lib/action-body'
-import type { HomeScreen, PanelScreen, WarmupScreen } from '@/server/screens'
+import type { HomeScreen, PanelScreen, PostsScreen, WarmupScreen } from '@/server/screens'
 
 let disk: string | null
 let canWrite: boolean
+let reminders: Reminder[]
 
 const act = async (name: string, ...args: unknown[]): Promise<{ ok: boolean; value?: unknown; error?: string; field?: string }> =>
   (await handle(new URL(`http://app/api/acoes/${name}`), { method: 'POST', body: encodeArguments(args) })).json()
@@ -34,6 +35,14 @@ beforeEach(async () => {
     removeMedia: () => undefined,
     exportBackup: () => undefined,
     restoreBackup: () => undefined,
+    pickVideo: () => undefined,
+    publishPost: () => undefined,
+    scheduleReminders: (json) => {
+      reminders = JSON.parse(json)
+    },
+    keepVideos: () => undefined,
+    remindersAllowed: () => true,
+    openReminderSettings: () => undefined,
   } satisfies NativeBridge
   await openDatabase()
 })
@@ -78,4 +87,27 @@ it('não pede leitura do TikTok e devolve 404 para o que só existe no Mac', asy
   expect((await read<PanelScreen>('painel')).staleAccountIds).toEqual([])
   expect((await handle(new URL('http://app/api/iphone'))).status).toBe(404)
   expect((await handle(new URL('http://app/api/telas/personas/999'))).status).toBe(404)
+})
+
+it('agenda o aviso da postagem, muda junto com ela e cancela ao publicar ou apagar a persona', async () => {
+  const { value } = await act('createPersonaAction', lia)
+  const accountId = (await read<PostsScreen>('postagens')).accounts.find(({ platform }) => platform === 'tiktok')?.id
+  const post = { id: null, accountId, caption: 'Olá', scheduledAt: '2099-01-10T18:00', video: { file: 'video-1.mp4', name: 'a.mp4' } }
+  expect(await act('savePostAction', { ...post, scheduledAt: '2020-01-10T18:00' })).toMatchObject({ ok: false, field: 'scheduledAt' })
+  expect(await act('savePostAction', { ...post, video: { file: '../ugc.db', name: 'a' } })).toMatchObject({ ok: false })
+  expect(await act('savePostAction', post)).toMatchObject({ ok: true })
+  expect(reminders).toMatchObject([{ at: new Date('2099-01-10T18:00').getTime(), title: 'Hora de postar no TikTok · @lia.exemplo' }])
+
+  const id = (await read<PostsScreen>('postagens')).posts[0]?.id ?? 0
+  await act('savePostAction', { ...post, id, scheduledAt: '2099-01-11T09:00' })
+  expect(reminders).toMatchObject([{ id, at: new Date('2099-01-11T09:00').getTime() }])
+
+  await act('publishPostAction', id)
+  expect(reminders).toEqual([])
+  expect((await read<PostsScreen>('postagens')).posts).toMatchObject([{ videoFile: null, publishedAt: expect.any(Number) }])
+
+  await act('savePostAction', post)
+  expect(reminders).toHaveLength(1)
+  await act('deletePersonaAction', value)
+  expect(reminders).toEqual([])
 })

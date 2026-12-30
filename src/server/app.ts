@@ -7,7 +7,7 @@ import { postWarmup } from '@/server/routes/aquecimentos'
 import { getPhone, getPhoneLog, getPhoneScreen, postPhone } from '@/server/routes/iphone'
 import { getMedia } from '@/server/routes/media'
 import { postSync } from '@/server/routes/sync'
-import { homeScreen, panelScreen, personaScreen, warmupAccountScreen, warmupScreen } from '@/server/screens'
+import { homeScreen, panelScreen, personaScreen, postsScreen, warmupAccountScreen, warmupScreen } from '@/server/screens'
 
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost'])
 
@@ -30,6 +30,7 @@ app.get('/api/telas/inicio', (context) => screen(homeScreen(daysOf(context))))
 app.get('/api/telas/personas/:id', (context) => screen(personaScreen(context.req.param('id'), daysOf(context))))
 app.get('/api/telas/aquecimento', () => screen(warmupScreen()))
 app.get('/api/telas/aquecimento/:id', ({ req }) => screen(warmupAccountScreen(req.param('id'))))
+app.get('/api/telas/postagens', () => screen(postsScreen()))
 
 /** Toda função exportada por `actions.ts` fica disponível aqui, só para as páginas do próprio painel. */
 app.post('/api/acoes/:name', async ({ req }) => {

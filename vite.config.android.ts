@@ -16,6 +16,7 @@ const replacements: Record<string, string> = {
   '@/components/phone-queue': 'android/stubs/phone-queue.tsx',
   '@/components/phone-session': 'android/stubs/phone-session.tsx',
   '@/components/phone-status': 'android/stubs/phone-status.tsx',
+  '@/components/post-device': 'android/post-device.tsx',
   '@/components/sync-button': 'android/stubs/sync-button.tsx',
 }
 

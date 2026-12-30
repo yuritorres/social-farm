@@ -1,5 +1,6 @@
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import { openDatabase } from '@/android/db'
+import { cleanVideos, syncReminders } from '@/android/reminders'
 import { installServer } from '@/android/server'
 
 const OPEN_WINDOW = '[role="dialog"], [role="alertdialog"], [role="listbox"]'
@@ -14,6 +15,8 @@ window.closeTopWindow = () => {
 try {
   await openDatabase(() => wasmUrl)
   installServer()
+  syncReminders()
+  cleanVideos()
   // O roteador pede os dados assim que é importado, então só pode entrar depois do banco.
   await import('@/main')
 } catch (error) {

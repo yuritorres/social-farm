@@ -117,6 +117,15 @@ const MIGRATIONS = [
     video_count, last_attempt_at, last_synced_at, last_error, marked_warm_at FROM accounts;
   DROP TABLE accounts;
   ALTER TABLE accounts_new RENAME TO accounts`,
+  `CREATE TABLE posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    caption TEXT NOT NULL DEFAULT '',
+    scheduled_at INTEGER NOT NULL,
+    video_file TEXT,
+    video_name TEXT,
+    published_at INTEGER
+  )`,
 ]
 
 export const migrate = (database: SchemaDatabase): void => {

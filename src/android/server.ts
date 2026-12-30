@@ -1,9 +1,10 @@
 import { persistDatabase } from '@/android/db'
+import { syncReminders } from '@/android/reminders'
 import { decodeArguments } from '@/lib/action-body'
 import { readPeriod, toDays } from '@/lib/filters'
 import type { Result } from '@/lib/result'
 import * as actions from '@/server/actions'
-import { homeScreen, panelScreen, personaScreen, warmupAccountScreen, warmupScreen } from '@/server/screens'
+import { homeScreen, panelScreen, personaScreen, postsScreen, warmupAccountScreen, warmupScreen } from '@/server/screens'
 
 const reject = (status: number, error: string): Response => Response.json({ error }, { status })
 
@@ -16,6 +17,7 @@ const readScreen = ({ pathname, searchParams }: URL): object | null => {
   }
   // Nada para atualizar sozinho: a leitura do TikTok só existe no Mac.
   if (name === 'painel') return { ...panelScreen(), staleAccountIds: [] }
+  if (name === 'postagens') return postsScreen()
   if (name === 'inicio') return homeScreen(days)
   return name === 'aquecimento' ? warmupScreen() : null
 }
@@ -24,7 +26,10 @@ const runAction = async (name: string, body: FormData): Promise<Response> => {
   if (!Object.hasOwn(actions, name)) return reject(404, 'Essa ação não existe.')
   const action = actions[name as keyof typeof actions] as (...args: unknown[]) => Promise<Result<unknown>>
   const result = await action(...decodeArguments(body))
-  if (result.ok) persistDatabase()
+  if (result.ok) {
+    persistDatabase()
+    syncReminders()
+  }
   return Response.json(result)
 }
 

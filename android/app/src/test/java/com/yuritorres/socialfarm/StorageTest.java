@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.Before;
@@ -77,5 +78,17 @@ public class StorageTest {
         assertFalse(new File(files, "fora.jpg").exists());
         assertThrows(IOException.class, () -> storage.writeMedia("../fora.jpg", PHOTO));
         assertTrue(storage.mediaDir().isDirectory());
+    }
+
+    @Test
+    public void videoSobreviveARestauracaoESaiQuandoNaoServeMais() throws IOException {
+        storage.writeDatabase(DATABASE);
+        String kept = storage.saveVideo(new ByteArrayInputStream(PHOTO), "mp4");
+        String unused = storage.saveVideo(new ByteArrayInputStream(PHOTO), "mov");
+        storage.restoreFrom(zip("ugc.db", DATABASE));
+        storage.keepVideos(Collections.singleton(kept));
+        assertArrayEquals(PHOTO, Files.readAllBytes(storage.video(kept).toPath()));
+        assertThrows(IOException.class, () -> storage.video(unused));
+        assertThrows(IOException.class, () -> storage.video("../data/ugc.db"));
     }
 }

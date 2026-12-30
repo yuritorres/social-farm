@@ -7,7 +7,7 @@ import java.io.IOException;
 
 final class BackupDatabase {
     /** Quantas migrações src/server/schema.ts tem. Uma cópia mais nova que o aplicativo não abriria direito. */
-    private static final int SCHEMA_VERSION = 3;
+    private static final int SCHEMA_VERSION = 4;
 
     private BackupDatabase() { }
 

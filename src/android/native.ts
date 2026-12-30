@@ -7,6 +7,30 @@ export interface NativeBridge {
   /** Abrem a tela de arquivos do Android. O resultado chega em `window.onBackupResult`. */
   exportBackup: () => void
   restoreBackup: () => void
+  /** Copia o vídeo para o aplicativo. O resultado chega em `window.onVideoPicked`. */
+  pickVideo: () => void
+  /** Copia a legenda e abre o aplicativo da rede com o vídeo. */
+  publishPost: (videoFile: string, platform: string, caption: string) => void
+  /** Troca todos os avisos agendados por estes, um JSON de `Reminder[]`. */
+  scheduleReminders: (json: string) => void
+  /** Apaga as cópias de vídeo que não estão nesta lista, um JSON de nomes. */
+  keepVideos: (json: string) => void
+  remindersAllowed: () => boolean
+  openReminderSettings: () => void
+}
+
+export interface Reminder {
+  id: number
+  /** Em milissegundos. */
+  at: number
+  title: string
+  text: string
+}
+
+export interface PickedVideo {
+  /** Null quando a pessoa desistiu ou a cópia falhou. */
+  video: { file: string; name: string } | null
+  error: string | null
 }
 
 export interface BackupResult {
@@ -18,6 +42,7 @@ export interface BackupResult {
 declare global {
   interface Window {
     SocialFarmNative?: NativeBridge
+    onVideoPicked?: (result: PickedVideo) => void
     onBackupResult?: (result: BackupResult) => void
     /** Devolve true quando o botão voltar só precisou fechar uma janela. */
     closeTopWindow?: () => boolean

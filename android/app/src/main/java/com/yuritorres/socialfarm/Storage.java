@@ -8,6 +8,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -18,6 +20,7 @@ final class Storage {
     static final String DATABASE = "ugc.db";
     private static final String MEDIA = "media/";
     private static final Pattern MEDIA_NAME = Pattern.compile("[\\w-]+\\.(jpg|png|webp)");
+    private static final Pattern VIDEO_NAME = Pattern.compile("video-[\\w-]+\\.(mp4|mov|webm)");
     /** Uma cópia adulterada pode se expandir sem fim ao ser aberta. */
     private static final long MAX_BACKUP_BYTES = 2_000_000_000L;
 
@@ -27,11 +30,16 @@ final class Storage {
     }
 
     private final File root;
+    /** Fora de data/ para não entrar na cópia de segurança nem sumir ao restaurar uma. */
+    private final File videos;
     private final DatabaseCheck databaseCheck;
 
     Storage(File filesDir, DatabaseCheck databaseCheck) {
         this.databaseCheck = databaseCheck;
         root = new File(filesDir, "data");
+        videos = new File(filesDir, "videos");
+        //noinspection ResultOfMethodCallIgnored
+        videos.mkdirs();
         //noinspection ResultOfMethodCallIgnored
         mediaDir().mkdirs();
     }
@@ -57,6 +65,32 @@ final class Storage {
     synchronized void removeMedia(String name) {
         //noinspection ResultOfMethodCallIgnored
         if (MEDIA_NAME.matcher(name).matches()) new File(mediaDir(), name).delete();
+    }
+
+    /** Um vídeo demora para copiar; sem synchronized, o resto do aplicativo continua gravando. */
+    String saveVideo(InputStream input, String extension) throws IOException {
+        String name = "video-" + UUID.randomUUID() + "." + extension;
+        if (!VIDEO_NAME.matcher(name).matches()) throw new IOException("Formato de vídeo inválido");
+        File temporary = new File(videos, name + ".tmp");
+        try {
+            Files.copy(input, temporary.toPath());
+            Files.move(temporary.toPath(), new File(videos, name).toPath());
+        } finally {
+            Files.deleteIfExists(temporary.toPath());
+        }
+        return name;
+    }
+
+    File video(String name) throws IOException {
+        File file = new File(videos, name);
+        if (!VIDEO_NAME.matcher(name).matches() || !file.exists()) throw new IOException("Vídeo não encontrado");
+        return file;
+    }
+
+    void keepVideos(Set<String> names) {
+        File[] unused = videos.listFiles((dir, name) -> !names.contains(name));
+        //noinspection ResultOfMethodCallIgnored
+        if (unused != null) for (File file : unused) file.delete();
     }
 
     synchronized void exportTo(OutputStream output) throws IOException {
