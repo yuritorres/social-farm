@@ -1,0 +1,3 @@
+# O Windows só entende estes arquivos com o fim de linha dele.
+*.bat -text
+*.cmd -text

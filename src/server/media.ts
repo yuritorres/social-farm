@@ -32,7 +32,30 @@ export const removeMedia = async (names: string[]): Promise<void> => {
   await Promise.all(names.filter(isMediaName).map((name) => rm(path.join(mediaDir, name), { force: true })))
 }
 
-/** O sips do macOS também lê HEIC, o formato padrão das fotos do iPhone. */
+const isMac = process.platform === 'darwin'
+const PHOTO_FORMATS = isMac ? 'JPG, PNG, WebP ou HEIC' : 'JPG, PNG ou WebP'
+
+/** O sips do macOS também lê HEIC, o formato padrão das fotos do iPhone. O sharp, usado no Windows, não lê. */
+const convertPhoto = async (source: string, target: string): Promise<void> => {
+  if (isMac) {
+    await run('/usr/bin/sips', [
+      '--setProperty', 'format', 'jpeg',
+      '--setProperty', 'formatOptions', '88',
+      '--resampleHeightWidthMax', String(PHOTO_MAX_SIZE),
+      source, '--out', target,
+    ])
+    return
+  }
+  const { default: sharp } = await import('sharp')
+  // Lê para a memória: com o caminho, o sharp mantém o arquivo aberto e o Windows não deixa apagar a pasta.
+  await sharp(await readFile(source))
+    .rotate()
+    .resize({ width: PHOTO_MAX_SIZE, height: PHOTO_MAX_SIZE, fit: 'inside', withoutEnlargement: true })
+    .flatten({ background: '#fff' })
+    .jpeg({ quality: 88 })
+    .toFile(target)
+}
+
 export const savePhoto = async (photo: File): Promise<Result<string>> => {
   ensureDataDirs()
   const name = `foto-${randomUUID()}.jpg`
@@ -40,17 +63,12 @@ export const savePhoto = async (photo: File): Promise<Result<string>> => {
   try {
     const source = path.join(workDir, 'original')
     await writeFile(source, Buffer.from(await photo.arrayBuffer()))
-    await run('/usr/bin/sips', [
-      '--setProperty', 'format', 'jpeg',
-      '--setProperty', 'formatOptions', '88',
-      '--resampleHeightWidthMax', String(PHOTO_MAX_SIZE),
-      source, '--out', path.join(mediaDir, name),
-    ])
+    await convertPhoto(source, path.join(mediaDir, name))
     await readMedia(name)
     return success(name)
   } catch (error) {
     console.error(`Falha ao salvar a foto ${photo.name}`, error)
-    return failure(`Não consegui abrir "${photo.name}". Use uma imagem JPG, PNG, WebP ou HEIC.`)
+    return failure(`Não consegui abrir "${photo.name}". Use uma imagem ${PHOTO_FORMATS}.`)
   } finally {
     await rm(workDir, { recursive: true, force: true })
   }

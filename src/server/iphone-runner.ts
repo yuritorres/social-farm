@@ -19,6 +19,9 @@ import { phoneSessionSchema } from '@/schemas/iphone'
 import { warmupEntrySchema } from '@/schemas/warmup'
 import { phoneOfflineDelays, phoneRetryDelays, type PhoneAccount, type PhoneBatch, type PhoneJob, type PhoneProgress } from '@/lib/iphone'
 
+/** O iPhone CLI e a fila dependem do macOS. */
+export const phoneSupported = process.platform === 'darwin'
+
 export const env = (): NodeJS.ProcessEnv => ({
   ...process.env,
   PATH: [

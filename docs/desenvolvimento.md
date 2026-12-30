@@ -49,4 +49,6 @@ pnpm build
 pnpm android:tela
 ```
 
-Para testar sem mexer nos seus dados, use outra pasta: `UGC_DATA_DIR=/tmp/ugc-teste pnpm dev`.
+`node scripts/testar-painel.mjs` abre o painel com dados descartáveis e confere cadastro, foto e cópia. Encerre o painel antes, porque a porta é a mesma.
+
+Para testar sem mexer nos seus dados, use outra pasta: `UGC_DATA_DIR=/tmp/ugc-teste pnpm dev`. No PowerShell do Windows: `$env:UGC_DATA_DIR="$env:TEMP\ugc-teste"; pnpm dev`.

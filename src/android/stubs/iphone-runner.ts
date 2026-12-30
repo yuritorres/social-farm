@@ -5,3 +5,5 @@ import type { WarmupOverview } from '@/server/warmup-overview'
 export const phoneAccount = ({ account }: WarmupOverview): PhoneAccount => ({
   id: account.id, platform: account.platform, handle: account.handle, reason: 'Indisponível no Android', today: 0,
 })
+
+export const phoneSupported = false

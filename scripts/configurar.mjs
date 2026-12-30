@@ -85,7 +85,7 @@ const steps = [
 
 const main = async () => {
   if (process.platform !== 'darwin') {
-    console.log('✗ O painel só funciona no macOS.')
+    console.log('✗ As sessões no iPhone só funcionam no macOS.')
     return false
   }
   // O preparo do iPhone envia gestos e atrapalharia uma sessão em andamento.

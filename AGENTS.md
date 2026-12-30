@@ -1,6 +1,6 @@
 # Social Farm
 
-Painel local, sem deploy e sem login, no Mac e no Android com o mesmo código. Veja o README para o funcionamento.
+Painel local, sem deploy e sem login, no Windows, no Mac e no Android com o mesmo código. Veja o README para o funcionamento.
 
 ## Configurar em um Mac novo
 
@@ -24,5 +24,6 @@ Painel local, sem deploy e sem login, no Mac e no Android com o mesmo código. V
 - O TikTok responde 429 com muitas leituras seguidas. Não aumente a concorrência nem os limites de `src/server/sync.ts` sem testar com uma conta de mais de 150 vídeos.
 - Mudança de esquema: `CREATE TABLE IF NOT EXISTS` não altera tabelas existentes; acrescente no fim de `MIGRATIONS` em `src/server/schema.ts`, aumente `SCHEMA_VERSION` em `android/app/src/main/java/com/yuritorres/socialfarm/BackupDatabase.java`, copie `data/ugc.db` antes e reinicie o painel (a conexão fica aberta entre recarregamentos).
 - Android: as telas são as mesmas. `vite.config.android.ts` troca por `src/android/` só o que depende do Mac. Em `store.ts`, `actions.ts`, `screens.ts` e no que eles importam, não use módulos do Node: esses arquivos também rodam no celular. Texto ou recurso que muda entre os dois vai em `src/lib/edition.ts` e `src/android/edition.ts`. Rota nova em `app.ts` precisa entrar em `src/android/server.ts`. Depois de mudar o que os dois usam, rode `pnpm android:tela`.
+- Windows: o painel não pode depender do shell nem de programa do macOS. O que for só do Mac fica atrás de `process.platform`, como em `src/server/media.ts`, ou de `phoneSupported`. Caminho em padrão do Vite passa por `normalizePath`. O GitHub Actions roda os testes e `scripts/testar-painel.mjs` em um Windows a cada pull request.
 - Fila do iPhone: roda em `scripts/iphone-worker.mjs`, um processo solto que abre `src/server/` direto pelo Node, sem o Vite. Nesses módulos, não use `import.meta.env`, `enum` nem import de pasta. Editar a fila só vale para a próxima execução ou retomada. Já a ponte (`scripts/iphone-session.mjs` e o que ela importa) é recarregada a cada tentativa: com a fila ativa, teste numa cópia e troque os arquivos prontos. Não rode `iph doctor` nem `iph setup` com a fila ativa: eles enviam gestos ao iPhone.
 - Aquecimento: a regra está em `src/lib/warmup.ts`. Depois de aquecer uma conta, registre em `POST /api/aquecimentos` (exemplo em `docs/iphone.md`) só o que foi de fato feito, com avisos do TikTok.
