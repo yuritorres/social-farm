@@ -18,7 +18,7 @@ import type { WarmupScreen } from '@/server/screens'
 const TITLE = 'Aquecimento'
 
 export const WarmupPage = (): ReactNode => {
-  const { rule, warmups, pendingToday, phoneAccounts } = useLoaderData<WarmupScreen>()
+  const { rule, warmups, pendingToday, phoneAccounts, phoneSupported } = useLoaderData<WarmupScreen>()
   if (warmups.length === 0) {
     return (
       <Page title={TITLE} actions={<EditWarmupRule rule={rule} />}>
@@ -38,14 +38,14 @@ export const WarmupPage = (): ReactNode => {
   const sessions = active.flatMap((warmup) => warmup.sessions)
   return (
     <PhoneQueueProvider>
-      <Page title={TITLE} actions={<><EditWarmupRule rule={rule} /><StartPhoneSession accounts={phoneAccounts} /></>}>
+      <Page title={TITLE} actions={<><EditWarmupRule rule={rule} />{phoneSupported && <StartPhoneSession accounts={phoneAccounts} />}</>}>
         <StatGroup>
           <StatCard label="Falta aquecer hoje" value={formatCount(pendingToday)} />
           <StatCard label={active.length === 1 ? 'Conta aquecida' : 'Contas aquecidas'} value={`${warm} de ${active.length}`} />
           <StatCard label="Aquecimentos feitos" value={formatCount(sessions.length)} />
           <StatCard label="Tempo somado" value={formatMinutes(totalWarmup(sessions).minutes)} />
         </StatGroup>
-        <PhoneStatus warmups={warmups} />
+        {phoneSupported && <PhoneStatus warmups={warmups} />}
         <section aria-label="Contas">
           <Card className="py-0">
             <ul className="divide-y">{warmups.map((warmup) => <WarmupRow key={warmup.account.id} warmup={warmup} rule={rule} />)}</ul>

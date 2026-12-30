@@ -1,7 +1,7 @@
 import type { PhoneAccount } from '@/lib/iphone'
 import type { Account, Post, WarmupRule } from '@/lib/types'
 import type { WarmupState } from '@/lib/warmup'
-import { phoneAccount } from '@/server/iphone-runner'
+import { phoneAccount, phoneSupported } from '@/server/iphone-runner'
 import { type Navigation, getNavigation } from '@/server/navigation'
 import { type PersonaOverview, listOverviews, listStaleAccountIds } from '@/server/overview'
 import { listAccounts, listPersonas, listPosts } from '@/server/store'
@@ -52,12 +52,15 @@ export interface WarmupScreen {
   /** Quantas contas ainda falta aquecer hoje. */
   pendingToday: number
   phoneAccounts: PhoneAccount[]
+  /** Este computador consegue controlar um iPhone. */
+  phoneSupported: boolean
 }
 
 export const warmupScreen = (): WarmupScreen => {
   const { rule, warmups } = listWarmups()
   return {
     rule, warmups, pendingToday: warmups.filter(needsWarmupToday).length, phoneAccounts: warmups.map(phoneAccount),
+    phoneSupported,
   }
 }
 

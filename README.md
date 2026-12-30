@@ -2,7 +2,7 @@
 
 <p align="center">
   Painel local de aquecimento para <strong>TikTok</strong> e <strong>Instagram</strong>.<br>
-  Veja no Mac ou no Android quais contas já usou hoje e por quanto tempo.
+  Veja no Windows, no Mac ou no Android quais contas já usou hoje e por quanto tempo.
 </p>
 
 <p align="center">
@@ -26,7 +26,19 @@ Você cria as contas e publica os vídeos nos próprios aplicativos. [Veja como 
 
 ## Começar
 
-O painel roda no **Mac**, sem cadastro. O iPhone e o Codex são opcionais.
+O painel roda no **Windows** e no **Mac**, sem cadastro. O iPhone e o Codex são opcionais e só funcionam com o Mac.
+
+### No Windows
+
+Você precisa do **Windows 10 ou 11 de 64 bits** e do [Node.js 24 ou mais recente](https://nodejs.org/pt-br/download).
+
+1. No GitHub, clique em **Code → Download ZIP** e extraia a pasta. Se preferir, use `git clone`.
+2. Abra a pasta e dê dois cliques em **Social Farm.cmd**. Na primeira vez, ele instala o pnpm e as dependências e baixa o leitor do TikTok.
+3. O painel abre no navegador, em **[http://127.0.0.1:4477](http://127.0.0.1:4477)**. Deixe a janela preta aberta enquanto usar e feche-a para encerrar.
+
+Se o Windows avisar que protegeu o computador, clique em **Mais informações → Executar assim mesmo**. O aviso aparece porque o arquivo não tem assinatura digital.
+
+As sessões no iPhone não aparecem no Windows, e as fotos precisam ser JPG, PNG ou WebP. O resto é igual. Os passos abaixo são para o Mac.
 
 ### 1. Confira o que está instalado
 
@@ -96,7 +108,7 @@ Em **Postagens**, escolha a conta, o vídeo, a legenda e o horário. Na hora, o 
 
 Para gerar o instalador, rode `pnpm android:apk` e abra o `app-debug.apk` no celular. Para levar os dados de um lado para o outro, use `pnpm copia` no computador e **Salvar cópia de segurança** ou **Restaurar cópia** no menu do aplicativo. Veja o [passo a passo](docs/android.md).
 
-As métricas do TikTok e as sessões automáticas não existem no Android. As métricas já lidas no Mac aparecem depois de restaurar a cópia.
+As métricas do TikTok e as sessões automáticas não existem no Android. As métricas já lidas no computador aparecem depois de restaurar a cópia.
 
 ## Sessões no iPhone
 
@@ -185,11 +197,11 @@ Ao abrir o painel, a Farm consulta as contas de personas ativas se já passaram 
 
 ## Privacidade
 
-No Mac, o painel só aceita conexões do próprio computador. No Android, o aplicativo não tem permissão de acesso à internet: o vídeo e a legenda só saem dele quando você toca em **Publicar**. Nenhum dos dois pede nem guarda senhas das redes ou credenciais do Codex.
+No Windows e no Mac, o painel só aceita conexões do próprio computador. No Android, o aplicativo não tem permissão de acesso à internet: o vídeo e a legenda só saem dele quando você toca em **Publicar**. Nenhum dos dois pede nem guarda senhas das redes ou credenciais do Codex.
 
 Fora das [sessões no iPhone](#sessões-no-iphone), a Farm acessa o TikTok para ler perfis públicos e o GitHub para baixar o leitor de vídeos e atualizá-lo a cada 14 dias.
 
-**Para fazer uma cópia de segurança**, pare a fila do iPhone, encerre o painel e copie a pasta `data/` inteira para um local seguro. Ela guarda as personas, fotos, métricas e o histórico. O Git ignora essa pasta.
+**Para fazer uma cópia de segurança**, pare a fila do iPhone, encerre o painel e copie a pasta `data/` inteira para um local seguro. Ela guarda as personas, fotos, métricas e o histórico. O Git ignora essa pasta. Você também pode rodar `pnpm copia`, que gera um `.zip` com as personas, as fotos e o histórico e serve no Windows, no Mac e no Android.
 
 ## Desenvolvimento
 

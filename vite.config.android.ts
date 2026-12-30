@@ -1,10 +1,10 @@
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import type { Plugin } from 'vite'
+import { type Plugin, normalizePath } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-const fromRoot = (...parts: string[]): string => path.resolve(import.meta.dirname, ...parts)
+const fromRoot = (...parts: string[]): string => normalizePath(path.resolve(import.meta.dirname, ...parts))
 
 /** Módulos que dependem do Mac e o que entra no lugar deles no aplicativo. */
 const replacements: Record<string, string> = {

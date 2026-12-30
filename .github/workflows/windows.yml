@@ -1,0 +1,35 @@
+name: Windows
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  painel:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm android:tela
+      - name: Baixa o leitor do TikTok e confere se ele abre
+        shell: pwsh
+        run: |
+          node scripts/ensure-yt-dlp.mjs
+          if ($LASTEXITCODE) { exit 1 }
+          & bin/yt-dlp/yt-dlp.exe --version
+      - name: Abre o painel, grava, protege os dados e faz a cópia
+        run: node scripts/testar-painel.mjs
