@@ -1,8 +1,7 @@
 import { useState, useTransition } from 'react'
 import { useRevalidator } from 'react-router'
+import { edition } from '@/lib/edition'
 import { type Result, failure } from '@/lib/result'
-
-const UNEXPECTED = 'Não consegui concluir. Veja o terminal do painel e tente de novo.'
 
 /** Queda de conexão ou erro no servidor também viram uma falha que a tela sabe mostrar. */
 export const settle = async <T,>(work: () => Promise<Result<T>>): Promise<Result<T>> => {
@@ -10,7 +9,7 @@ export const settle = async <T,>(work: () => Promise<Result<T>>): Promise<Result
     return await work()
   } catch (error) {
     console.error(error)
-    return failure(UNEXPECTED)
+    return failure(edition.unexpectedError)
   }
 }
 

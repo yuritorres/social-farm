@@ -13,6 +13,8 @@ A tela é React com [Vite](https://vite.dev) e React Router. O servidor é Hono 
 - **Ler**: cada página busca os próprios dados em `/api/telas/…`, montados em `src/server/screens.ts`.
 - **Gravar**: o componente chama a função de `src/lib/actions.ts`, que executa a de mesmo nome em `src/server/actions.ts`. Quando dá certo, a página busca os dados de novo.
 
+O aplicativo Android usa essas mesmas pastas, com as trocas descritas em [Social Farm no Android](android.md).
+
 ## Interface e formulários
 
 A interface usa [shadcn/ui](https://ui.shadcn.com). Os componentes ficam em `src/components/ui/` e as cores em `src/globals.css`. Para trazer outro componente ou um [bloco pronto](https://ui.shadcn.com/blocks):
@@ -44,6 +46,7 @@ Para criar um formulário:
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm android:tela
 ```
 
 Para testar sem mexer nos seus dados, use outra pasta: `UGC_DATA_DIR=/tmp/ugc-teste pnpm dev`.

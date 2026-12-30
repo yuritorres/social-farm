@@ -4,6 +4,7 @@ import { isRouteErrorResponse, useRevalidator, useRouteError } from 'react-route
 import { Page } from '@/components/page'
 import { PendingButton } from '@/components/pending-button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { edition } from '@/lib/edition'
 import { NotFoundPage } from '@/pages/not-found'
 
 const LoadFailure = (): ReactNode => {
@@ -15,7 +16,7 @@ const LoadFailure = (): ReactNode => {
       <EmptyHeader>
         <EmptyMedia variant="icon"><UnplugIcon /></EmptyMedia>
         <EmptyTitle>Não consegui abrir esta página.</EmptyTitle>
-        <EmptyDescription>Confira se o painel continua rodando no terminal.</EmptyDescription>
+        <EmptyDescription>{edition.loadFailure}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent><PendingButton pending={state === 'loading'} onClick={() => void revalidate()}>Tentar de novo</PendingButton></EmptyContent>
     </Empty>

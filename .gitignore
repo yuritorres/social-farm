@@ -6,6 +6,8 @@ dist
 # Dados e pesquisas de quem usa o painel. Nunca publique estas pastas.
 /bin
 /data
+/data-*
+/social-farm-*.zip
 /outputs
 *.db
 *.db-shm
@@ -19,3 +21,11 @@ dist
 .claude/settings.local.json
 CLAUDE.local.md
 *.log
+
+# Aplicativo Android
+/android/.gradle
+/android/**/build
+/android/local.properties
+/android/app/src/main/assets/web
+*.apk
+*.jks

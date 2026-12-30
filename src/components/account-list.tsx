@@ -9,6 +9,7 @@ import { useActionForm } from '@/components/form/use-action-form'
 import { IconButton } from '@/components/icon-button'
 import { useSync } from '@/components/sync-provider'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { edition } from '@/lib/edition'
 import { accountLabel, formatCount, profileUrl } from '@/lib/format'
 import { platforms } from '@/lib/platform'
 import type { Account } from '@/lib/types'
@@ -62,7 +63,7 @@ export const AccountList = ({ personaId, accounts }: AccountListProps): ReactNod
                 <a href={profileUrl(account)} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 font-medium underline-offset-4 hover:underline">
                   <span className="truncate">{accountLabel(account)}</span><ArrowUpRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 </a>
-                {account.platform === 'tiktok' && <p className="text-muted-foreground tabular-nums">
+                {account.platform === 'tiktok' && (edition.readsTikTok || account.followers !== null) && <p className="text-muted-foreground tabular-nums">
                   {syncing.has(account.id) ? 'Lendo o TikTok…' : account.followers === null ? 'Ainda sem dados' : `${formatCount(account.followers)} seguidores`}
                 </p>}
                 {account.lastError && !syncing.has(account.id) && <p className="mt-1 text-destructive">{account.lastError}</p>}
