@@ -67,6 +67,17 @@ export interface WarmupSession extends WarmupEntry {
   accountId: number
 }
 
+export interface Post {
+  id: number
+  accountId: number
+  caption: string
+  scheduledAt: number
+  /** O vídeo fica só no celular que vai publicar. */
+  videoFile: string | null
+  videoName: string | null
+  publishedAt: number | null
+}
+
 export interface WarmupRule {
   days: number
   minutes: number

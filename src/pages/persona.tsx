@@ -15,7 +15,7 @@ import { VideoCard } from '@/components/video-card'
 import { ViewsChart } from '@/components/views-chart'
 import { periodOptions, pickOption, readPeriod, videoSortOptions } from '@/lib/filters'
 import { formatCount, formatLastPost, formatPercent } from '@/lib/format'
-import { engagementOf, postingDays, timesMedian } from '@/lib/metrics'
+import { engagementOf, hasMetrics as showsMetrics, postingDays, timesMedian } from '@/lib/metrics'
 import { cn } from '@/lib/utils'
 import type { Video } from '@/lib/types'
 import type { PersonaOverview } from '@/server/overview'
@@ -67,7 +67,7 @@ export const PersonaPage = (): ReactNode => {
   const [params] = useSearchParams()
   const period = readPeriod(params)
   const { persona, photos, accounts, videos, periodVideos, summary, followers, growth, lastPostedAt, portrait } = overview
-  const hasMetrics = accounts.some(({ platform }) => platform === 'tiktok')
+  const hasMetrics = showsMetrics(accounts)
 
   return (
     <Page title={persona.name} parent={{ href: `/?dias=${period}`, label: 'Visão geral' }} actions={<SyncButton accounts={accounts} />}>

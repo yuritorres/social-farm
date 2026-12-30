@@ -11,7 +11,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { VideoCard } from '@/components/video-card'
 import { periodOptions, personaSortOptions, pickOption, readPeriod, sortOverviews } from '@/lib/filters'
 import { formatCount, formatPercent } from '@/lib/format'
-import { summarize, timesMedian } from '@/lib/metrics'
+import { hasMetrics, summarize, timesMedian } from '@/lib/metrics'
 import type { PersonaOverview } from '@/server/overview'
 import type { HomeScreen } from '@/server/screens'
 
@@ -71,7 +71,7 @@ export const HomePage = (): ReactNode => {
 
   return (
     <Page title={TITLE} tabTitle={TAB_TITLE} actions={<><SyncButton accounts={accounts} /><NewPersona /></>}>
-      {accounts.length > 0 && (
+      {hasMetrics(accounts) && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SegmentedFilter name="dias" label="Período" value={period} options={periodOptions} />

@@ -4,8 +4,8 @@ import { inTransaction } from '@/server/db'
 import { removeMedia, savePhoto } from '@/server/media'
 import { type Result, failure, success } from '@/lib/result'
 import {
-  deleteAccount, deletePersona, deletePhoto, deleteWarmup, findAccountOwner, getAccount, getPersona, insertAccount,
-  insertPersona, insertPhoto, insertWarmup, listPhotos, setMainPhoto, setMarkedWarm, updatePersona, updateWarmup,
+  deleteAccount, deletePersona, deletePhoto, deletePost, deleteWarmup, findAccountOwner, getAccount, getPersona, insertAccount,
+  insertPersona, insertPhoto, insertPost, insertWarmup, listPhotos, listPosts, markPostPublished, setMainPhoto, setMarkedWarm, updatePersona, updatePost, updateWarmup,
   updateWarmupRule,
 } from '@/server/store'
 import { validate } from '@/server/validate'
@@ -14,9 +14,11 @@ import { idSchema } from '@/schemas/id'
 import {
   type EditPersonaInput, type NewPersonaInput, type NewPhotosInput, editPersonaSchema, newPersonaSchema, newPhotosSchema,
 } from '@/schemas/persona'
+import { type SavePostInput, savePostSchema } from '@/schemas/post'
 import { type SaveWarmupInput, type WarmupRuleInput, saveWarmupSchema, warmupRuleSchema } from '@/schemas/warmup'
 
 const PERSONA_GONE = 'Essa persona não existe mais.'
+const POST_GONE = 'Essa postagem não existe mais.'
 const PHOTO_GONE = 'Essa foto não existe mais.'
 
 /** Salva todas as fotos ou nenhuma. */
@@ -146,5 +148,33 @@ export const updateWarmupRuleAction = async (input: WarmupRuleInput): Promise<Re
   const rule = validate(warmupRuleSchema, input)
   if (!rule.ok) return rule
   updateWarmupRule(rule.value)
+  return success(null)
+}
+
+export const savePostAction = async (input: SavePostInput): Promise<Result<null>> => {
+  const fields = validate(savePostSchema, input)
+  if (!fields.ok) return fields
+  const { id, video, ...rest } = fields.value
+  if (!getAccount(rest.accountId)) return failure('Essa conta não existe mais.', 'accountId')
+  const current = id === null ? null : listPosts().find((post) => post.id === id)
+  if (current === undefined) return failure(POST_GONE)
+  if (current && current.publishedAt !== null) return failure('Essa postagem já foi publicada.')
+  // Corrigir a legenda de uma postagem atrasada não obriga a mudar o horário.
+  if (rest.scheduledAt !== current?.scheduledAt && rest.scheduledAt <= nowInSeconds())
+    return failure('Escolha um horário que ainda não passou.', 'scheduledAt')
+  const entry = { ...rest, videoFile: video?.file ?? null, videoName: video?.name ?? null }
+  if (current) updatePost(current.id, entry)
+  else insertPost(entry)
+  return success(null)
+}
+
+export const publishPostAction = async (id: number): Promise<Result<null>> => {
+  if (!listPosts().some((post) => post.id === id)) return failure(POST_GONE)
+  markPostPublished(id, nowInSeconds())
+  return success(null)
+}
+
+export const deletePostAction = async (id: number): Promise<Result<null>> => {
+  deletePost(idSchema.parse(id))
   return success(null)
 }

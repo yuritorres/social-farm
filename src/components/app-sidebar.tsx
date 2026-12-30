@@ -1,6 +1,7 @@
-import { CheckIcon, FlameIcon, LayoutGridIcon, PlusIcon, UserRoundIcon } from 'lucide-react'
+import { CalendarClockIcon, CheckIcon, FlameIcon, LayoutGridIcon, PlusIcon, UserRoundIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
+import { Backup } from '@/components/backup'
 import { NewPersona } from '@/components/new-persona'
 import { Portrait } from '@/components/portrait'
 import { useSync } from '@/components/sync-provider'
@@ -75,6 +76,7 @@ export const AppSidebar = ({ navigation: { personas, pendingToday } }: AppSideba
   const pages = [
     { href: '/', label: 'Visão geral', Icon: LayoutGridIcon, badge: null },
     { href: '/aquecimento', label: 'Aquecimento', Icon: FlameIcon, badge: describePending(pendingToday) },
+    { href: '/postagens', label: 'Postagens', Icon: CalendarClockIcon, badge: null },
   ]
   return (
     <Sidebar collapsible="icon" variant="inset">
@@ -117,6 +119,7 @@ export const AppSidebar = ({ navigation: { personas, pendingToday } }: AppSideba
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <Backup />
       <SidebarRail />
     </Sidebar>
   )

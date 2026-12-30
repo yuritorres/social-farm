@@ -5,9 +5,10 @@ import { HomePage } from '@/pages/home'
 import { AppLayout } from '@/pages/layout'
 import { NotFoundPage } from '@/pages/not-found'
 import { PersonaPage } from '@/pages/persona'
+import { PostsPage } from '@/pages/posts'
 import { WarmupPage } from '@/pages/warmup'
 import { WarmupAccountPage } from '@/pages/warmup-account'
-import type { HomeScreen, PanelScreen, PersonaScreen, WarmupAccountScreen, WarmupScreen } from '@/server/screens'
+import type { HomeScreen, PanelScreen, PersonaScreen, PostsScreen, WarmupAccountScreen, WarmupScreen } from '@/server/screens'
 
 const searchOf = (request: Request): string => new URL(request.url).search
 
@@ -43,6 +44,11 @@ export const router = createBrowserRouter([
             loader: ({ request, params }: LoaderFunctionArgs) =>
               loadScreen<WarmupAccountScreen>(`/aquecimento/${params.id}`, request.signal),
             Component: WarmupAccountPage,
+          },
+          {
+            path: 'postagens',
+            loader: ({ request }: LoaderFunctionArgs) => loadScreen<PostsScreen>('/postagens', request.signal),
+            Component: PostsPage,
           },
           { path: '*', Component: NotFoundPage },
         ],

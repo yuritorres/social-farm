@@ -57,5 +57,5 @@ export default defineConfig({
   },
   preview: address,
   build: { outDir: 'dist/client', chunkSizeWarningLimit: 1500 },
-  test: { include: ['src/**/*.test.{ts,tsx}'] },
+  test: { include: ['src/**/*.test.{ts,tsx}'], exclude: ['src/android/**', 'node_modules/**'] },
 })

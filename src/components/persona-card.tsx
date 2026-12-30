@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card'
 import { WarmupBadge } from '@/components/warmup-badge'
 import { daysBetween } from '@/lib/dates'
 import { accountLabel, formatCount, formatLastPost, formatPercent } from '@/lib/format'
-import { postingDays } from '@/lib/metrics'
+import { hasMetrics as showsMetrics, postingDays } from '@/lib/metrics'
 import type { PersonaOverview } from '@/server/overview'
 import { cn } from '@/lib/utils'
 import type { WarmupState } from '@/lib/warmup'
@@ -27,7 +27,7 @@ export const PersonaCard = ({ overview, period, warmup }: PersonaCardProps): Rea
   const paused = persona.status === 'paused'
   const error = accounts.find(({ lastError }) => lastError)?.lastError ?? null
   const silent = lastPostedAt !== null && daysBetween(new Date(lastPostedAt * 1000), new Date()) >= SILENT_AFTER_DAYS
-  const hasMetrics = accounts.some(({ platform }) => platform === 'tiktok')
+  const hasMetrics = showsMetrics(accounts)
   const status = paused ? 'Pausada' : accounts.length === 0 ? 'Sem conta ligada' : error ?? formatLastPost(lastPostedAt)
 
   return (

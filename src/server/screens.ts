@@ -1,9 +1,10 @@
 import type { PhoneAccount } from '@/lib/iphone'
-import type { WarmupRule } from '@/lib/types'
+import type { Account, Post, WarmupRule } from '@/lib/types'
 import type { WarmupState } from '@/lib/warmup'
 import { phoneAccount } from '@/server/iphone-runner'
 import { type Navigation, getNavigation } from '@/server/navigation'
 import { type PersonaOverview, listOverviews, listStaleAccountIds } from '@/server/overview'
+import { listAccounts, listPersonas, listPosts } from '@/server/store'
 import { type WarmupOverview, listWarmups, needsWarmupToday } from '@/server/warmup-overview'
 
 // O que cada tela recebe. Tudo aqui vira JSON, então nada de Date ou Map.
@@ -72,4 +73,18 @@ export const warmupAccountScreen = (id: string): WarmupAccountScreen | null => {
   const warmup = warmups.find(({ account }) => String(account.id) === id)
   if (!warmup) return null
   return { rule, warmup, personaWarmups: warmups.filter(({ persona }) => persona.id === warmup.persona.id) }
+}
+
+export interface PostsScreen {
+  posts: Post[]
+  accounts: (Pick<Account, 'id' | 'platform' | 'handle'> & { persona: string })[]
+}
+
+export const postsScreen = (): PostsScreen => {
+  const names = new Map(listPersonas().map(({ id, name }) => [id, name]))
+  return {
+    posts: listPosts(),
+    accounts: listAccounts().map(({ id, platform, handle, personaId }) =>
+      ({ id, platform, handle, persona: names.get(personaId) ?? '' })),
+  }
 }

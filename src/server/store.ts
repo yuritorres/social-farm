@@ -3,7 +3,7 @@ import { nowInSeconds } from '@/lib/dates'
 import type { Platform } from '@/lib/platform'
 import type { TikTokProfile, TikTokVideo } from '@/server/tiktok'
 import type {
-  Account, FollowerSnapshot, Persona, PersonaStatus, Photo, Video, WarmupEntry, WarmupRule, WarmupSession,
+  Account, FollowerSnapshot, Persona, PersonaStatus, Photo, Post, Video, WarmupEntry, WarmupRule, WarmupSession,
 } from '@/lib/types'
 
 const ACCOUNT_COLUMNS = `
@@ -233,3 +233,33 @@ export const listVideosWithCover = (accountId: number): Set<string> =>
     all<{ id: string }>('SELECT id FROM videos WHERE account_id = ? AND cover_file IS NOT NULL', accountId)
       .map(({ id }) => id),
   )
+
+export const listPosts = (): Post[] =>
+  all<Post>(
+    `SELECT id, account_id AS accountId, caption, scheduled_at AS scheduledAt, video_file AS videoFile, video_name AS videoName,
+       published_at AS publishedAt
+     FROM posts ORDER BY published_at IS NOT NULL, published_at DESC, scheduled_at, id`,
+  )
+
+export type PostEntry = Pick<Post, 'accountId' | 'caption' | 'scheduledAt' | 'videoFile' | 'videoName'>
+
+export const insertPost = ({ accountId, caption, scheduledAt, videoFile, videoName }: PostEntry): void => {
+  getDb()
+    .prepare('INSERT INTO posts (account_id, caption, scheduled_at, video_file, video_name) VALUES (?, ?, ?, ?, ?)')
+    .run(accountId, caption, scheduledAt, videoFile, videoName)
+}
+
+export const updatePost = (id: number, { accountId, caption, scheduledAt, videoFile, videoName }: PostEntry): void => {
+  getDb()
+    .prepare('UPDATE posts SET account_id = ?, caption = ?, scheduled_at = ?, video_file = ?, video_name = ? WHERE id = ?')
+    .run(accountId, caption, scheduledAt, videoFile, videoName, id)
+}
+
+/** Depois de publicada, a cópia do vídeo não serve mais e o celular a apaga. */
+export const markPostPublished = (id: number, publishedAt: number): void => {
+  getDb().prepare('UPDATE posts SET published_at = ?, video_file = NULL WHERE id = ?').run(publishedAt, id)
+}
+
+export const deletePost = (id: number): void => {
+  getDb().prepare('DELETE FROM posts WHERE id = ?').run(id)
+}

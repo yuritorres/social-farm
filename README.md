@@ -2,12 +2,13 @@
 
 <p align="center">
   Painel local de aquecimento para <strong>TikTok</strong> e <strong>Instagram</strong>.<br>
-  Veja no Mac quais contas já usou hoje e por quanto tempo.
+  Veja no Mac ou no Android quais contas já usou hoje e por quanto tempo.
 </p>
 
 <p align="center">
   <strong><a href="#começar">Instalar</a></strong> ·
   <a href="#primeiro-aquecimento">Aquecer</a> ·
+  <a href="#no-android">Android</a> ·
   <a href="#sessões-no-iphone">iPhone</a> ·
   <a href="#dúvidas-frequentes">Dúvidas</a>
 </p>
@@ -86,6 +87,16 @@ No exemplo, os **12 minutos no Instagram** da Lia são contados separadamente do
   <source media="(max-width: 600px)" srcset="docs/imagens/aquecimento-compacto.png">
   <img src="docs/imagens/aquecimento.png" alt="Tela de Aquecimento com dados fictícios. Lia tem 1 dia de uso no Instagram e 3 no TikTok. Cada conta tem seu próprio botão Registrar.">
 </picture>
+
+## No Android
+
+O aplicativo Android é o mesmo painel, com as mesmas telas e regras, e funciona sem o computador e sem internet. Nele você cadastra personas, contas e fotos, registra o aquecimento, acompanha a meta e agenda postagens. Os dados ficam no celular.
+
+Em **Postagens**, escolha a conta, o vídeo, a legenda e o horário. Na hora, o celular avisa e abre o TikTok ou o Instagram com o vídeo carregado e a legenda copiada. Você confere a conta, cola a legenda e publica.
+
+Para gerar o instalador, rode `pnpm android:apk` e abra o `app-debug.apk` no celular. Para levar os dados de um lado para o outro, use `pnpm copia` no computador e **Salvar cópia de segurança** ou **Restaurar cópia** no menu do aplicativo. Veja o [passo a passo](docs/android.md).
+
+As métricas do TikTok e as sessões automáticas não existem no Android. As métricas já lidas no Mac aparecem depois de restaurar a cópia.
 
 ## Sessões no iPhone
 
@@ -174,7 +185,7 @@ Ao abrir o painel, a Farm consulta as contas de personas ativas se já passaram 
 
 ## Privacidade
 
-O painel só aceita conexões deste Mac. Ele não pede nem guarda senhas das redes ou credenciais do Codex.
+No Mac, o painel só aceita conexões do próprio computador. No Android, o aplicativo não tem permissão de acesso à internet: o vídeo e a legenda só saem dele quando você toca em **Publicar**. Nenhum dos dois pede nem guarda senhas das redes ou credenciais do Codex.
 
 Fora das [sessões no iPhone](#sessões-no-iphone), a Farm acessa o TikTok para ler perfis públicos e o GitHub para baixar o leitor de vídeos e atualizá-lo a cada 14 dias.
 

@@ -1,9 +1,14 @@
 import { addDays, startOfDay, toDay } from '@/lib/dates'
-import type { FollowerSnapshot, Video } from '@/lib/types'
+import { edition } from '@/lib/edition'
+import type { Account, FollowerSnapshot, Video } from '@/lib/types'
 
 const MIN_VIDEOS_TO_COMPARE = 5
 
 export type VideoStats = Pick<Video, 'postedAt' | 'views' | 'likes' | 'comments' | 'shares' | 'saves'>
+
+/** Sem leitura do TikTok, seguidores e vídeos só apareceriam como zero ou traço. */
+export const hasMetrics = (accounts: Pick<Account, 'platform' | 'lastSyncedAt'>[]): boolean =>
+  accounts.some(({ platform, lastSyncedAt }) => platform === 'tiktok' && (edition.readsTikTok || lastSyncedAt !== null))
 
 export interface Summary {
   posts: number

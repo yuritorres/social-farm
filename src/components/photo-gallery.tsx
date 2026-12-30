@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { FieldError } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { settle, useAction } from '@/hooks/use-action'
+import { edition } from '@/lib/edition'
 import type { Photo } from '@/lib/types'
 import { newPhotosSchema } from '@/schemas/persona'
 
@@ -43,7 +44,7 @@ const PhotoTile = ({ photo, label }: PhotoTileProps): ReactNode => {
           <ConfirmDialog
             trigger={<Button variant="ghost"><Trash2Icon data-icon="inline-start" />Excluir foto</Button>}
             title="Excluir esta foto?"
-            message="A cópia guardada no painel é apagada. O arquivo original no seu Mac continua onde está."
+            message={`A cópia guardada no painel é apagada. O arquivo original ${edition.device} continua onde está.`}
             confirmLabel="Excluir foto"
             action={() => deletePhotoAction(photo.id)}
             onDone={() => setOpen(false)}
